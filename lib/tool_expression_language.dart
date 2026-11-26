@@ -5,3 +5,4 @@ library;
 
 export 'src/value.dart';
 export 'src/expression.dart';
+export 'src/evaluate.dart';
