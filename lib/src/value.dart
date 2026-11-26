@@ -1,4 +1,4 @@
-/// What a term works out to.
+/// What an expression works out to.
 sealed class Value {
   const Value();
 }

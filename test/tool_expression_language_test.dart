@@ -1,31 +1,34 @@
 import 'package:test/test.dart';
-import 'package:tool_terms/tool_terms.dart';
+import 'package:tool_expression_language/tool_expression_language.dart';
 
 void main() {
   group('stage 1: evaluate', () {
     test('a .DOCX name ends with .docx once lowered', () {
-      final term = EndsWith(
+      final expression = EndsWith(
         Lower(Literal(Text('REPORT.DOCX'))),
         Literal(Text('.docx')),
       );
 
-      expect(evaluate(term), isA<Flag>().having((f) => f.value, 'value', true));
+      expect(
+        evaluate(expression),
+        isA<Flag>().having((f) => f.value, 'value', true),
+      );
     });
 
     // Your test: one you expect to give false.
   });
 
   group('stage 1: parse', () {
-    test('reads the same term from JSON', () {
-      final term = parse([
+    test('reads the same expression from JSON', () {
+      final expression = parse([
         'endsWith',
         ['lower', 'REPORT.DOCX'],
         '.docx',
       ]);
 
-      expect(term, isNotNull);
+      expect(expression, isNotNull);
       expect(
-        evaluate(term!),
+        evaluate(expression!),
         isA<Flag>().having((f) => f.value, 'value', true),
       );
     });
@@ -48,12 +51,4 @@ void main() {
       expect(parse(42), isNull); // no numbers yet
     });
   });
-}
-
-extension on Term? {
-  /// Applies [f] when this parsed; null when it didn't.
-  Value? map(Value Function(Term) f) => switch (this) {
-    final term? => f(term),
-    null => null,
-  };
 }

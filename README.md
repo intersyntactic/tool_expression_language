@@ -1,35 +1,47 @@
-# tool_terms
+# tool_expression_language
 
-The term language from
+TEL, the tool expression language from
 [agent_loop's tools-as-data design](https://github.com/intersyntactic/agent_loop/pull/35),
 built by hand, one stage at a time. Each stage ends with its tests passing.
 
-1. Values and three terms: `Literal`, `Lower`, `EndsWith`; `evaluate`, and
-   `parse` from JSON, which grows by one case with each new term.
+1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
+   and `parse` from JSON, which grows by one case with each new expression.
 2. `if`: a form, which evaluates only the branch it picks.
 3. `input`, `let` and `var`: names that can't shadow each other.
-4. The checker: `["lower", true]` is refused before anything runs.
-5. `propose` and `next(input, outcomes)`: a program that can only ask.
+4. A readable syntax: a tokenizer and a parser (a Pratt parser, for
+   operators like `>` in the middle) that read
+   `let label = if size > 100 { "big" } else { "small" }; label`
+   into the same tree as the JSON, and a printer that writes a tree back
+   out that way. JSON stays the one form that's stored and hashed; this
+   one is for people.
+   - Decided: a record is written `record { name: …, count: … }`, so a `{`
+     after `if` or `else` is always a branch, never a record.
+   - Open: `input` and `bound` as reserved words, so `bound.drive` can't be
+     shadowed by a `let bound`, the way the JSON's separate forms can't be.
+   - Open: making `propose` stand out from ordinary calls, since it's the one
+     thing that reaches the airlock.
+5. The checker: `["lower", true]` is refused before anything runs.
+6. `propose` and `next(input, outcomes)`: a program that can only ask.
 
 ```
 dart test
 dart analyze --fatal-infos
 ```
 
-## Trying terms
+## Trying expressions
 
-`bin/repl.dart` reads a term as one line of JSON, works it out and prints
-its value. A bare string is text, `true` and `false` are flags, and a list
-starts with its operation's name.
+`bin/repl.dart` reads an expression as one line of JSON, works it out and
+prints its value. A bare string is text, `true` and `false` are flags, and a
+list starts with its operation's name.
 
 ```
 dart run bin/repl.dart
-terms> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
+tel> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
 true
-terms> ["lower"]
-not a term: ["lower"]
-terms> :q
+tel> ["lower"]
+not an expression: ["lower"]
+tel> :q
 ```
 
-Restart it after changing `lib/`. A term that fails while evaluating is
-reported and the session carries on.
+Restart it after changing `lib/`. An expression that fails while evaluating
+is reported and the session carries on.
