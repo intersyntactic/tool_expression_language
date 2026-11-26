@@ -9,10 +9,7 @@ void main() {
         Literal(Text('.docx')),
       );
 
-      expect(
-        evaluate(term),
-        isA<Flag>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(term), isA<Flag>().having((f) => f.value, 'value', true));
     });
 
     // Your test: one you expect to give false.
@@ -20,7 +17,11 @@ void main() {
 
   group('stage 1: parse', () {
     test('reads the same term from JSON', () {
-      final term = parse(['endsWith', ['lower', 'REPORT.DOCX'], '.docx']);
+      final term = parse([
+        'endsWith',
+        ['lower', 'REPORT.DOCX'],
+        '.docx',
+      ]);
 
       expect(term, isNotNull);
       expect(
