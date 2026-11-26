@@ -11,9 +11,15 @@ final class Literal extends Expression {
   final Value value;
 }
 
-/// An expression that holds an expression, whose value will be converted
-/// to lower case at run time.
+/// The result of [expression], converted to lower case.
 final class Lower extends Expression {
   const Lower(this.expression);
   final Expression expression;
+}
+
+/// Whether [text] ends with [suffix].
+final class EndsWith extends Expression {
+  const EndsWith({required this.text, required this.suffix});
+  final Expression text;
+  final Expression suffix;
 }

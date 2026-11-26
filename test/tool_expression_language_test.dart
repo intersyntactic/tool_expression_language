@@ -5,8 +5,8 @@ void main() {
   group('stage 1: evaluate', () {
     test('a .DOCX name ends with .docx once lowered', () {
       final expression = EndsWith(
-        Lower(Literal(Text('REPORT.DOCX'))),
-        Literal(Text('.docx')),
+        text: Lower(Literal(Text('REPORT.DOCX'))),
+        suffix: Literal(Text('.docx')),
       );
 
       expect(

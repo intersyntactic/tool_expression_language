@@ -23,6 +23,10 @@ built by hand, one stage at a time. Each stage ends with its tests passing.
 5. The checker: `["lower", true]` is refused before anything runs.
 6. `propose` and `next(input, outcomes)`: a program that can only ask.
 
+An expression with two or more operands takes them as named parameters,
+`EndsWith(text: …, suffix: …)`, so a call can't swap them unnoticed. One
+with a single operand takes it positionally: `Lower(…)`, `Literal(…)`.
+
 ```
 dart test
 dart analyze --fatal-infos
