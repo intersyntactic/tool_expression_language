@@ -6,6 +6,12 @@ built by hand, one stage at a time. Each stage ends with its tests passing.
 
 1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
    and `parse` from JSON, which grows by one case with each new expression.
+   - Decided: `lower` uses TEL's own table, generated from Unicode 18.0.0's
+     `UnicodeData.txt` by `tools/generate_to_lower_map.dart`, never Dart's
+     `toLowerCase`, whose answers differ between the VM and the web.
+   - For now: one character lowers to one character. `SpecialCasing.txt`
+     is left out, so `İ` lowers to `i` rather than `i` plus a dot, and a
+     final `Σ` lowers to `σ` rather than `ς`.
 2. `if`: a form, which evaluates only the branch it picks.
 3. `input`, `let` and `var`: names that can't shadow each other.
 4. A readable syntax: a tokenizer and a parser (a Pratt parser, for
