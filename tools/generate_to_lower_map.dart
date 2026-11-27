@@ -3,7 +3,7 @@ import 'dart:io';
 void main() async {
   File inFile = File('../third_party/unicode/18.0.0/UnicodeData.txt');
   List<String> lines = await inFile.readAsLines();
-  Map<int, int> toLower = Map<int, int>();
+  Map<int, int> toLower = <int, int>{};
   for (String line in lines) {
     List<String> chars = line.split(';');
     if (chars[13].isNotEmpty) {
