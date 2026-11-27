@@ -11,6 +11,11 @@ void main() async {
     }
   }
 
+  print("// Generated from `tools` with");
+  print(
+    "// `dart run generate_to_lower_map.dart > ../lib/src/to_lower_map.dart`",
+  );
+  print("");
   print("const Map<int,int> toLowerMap = <int,int>{");
   for (final MapEntry(:key, :value) in toLower.entries) {
     print('  $key:$value,');
