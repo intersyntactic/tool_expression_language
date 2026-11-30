@@ -15,7 +15,17 @@ void main() {
       );
     });
 
-    // Your test: one you expect to give false.
+    test('a name ends with something other than suffix gives false.', () {
+      final expression = EndsWith(
+        text: Lower(Literal(Text('report.txt'))),
+        suffix: Literal(Text('.docx')),
+      );
+
+      expect(
+        evaluate(expression),
+        isA<Boolean>().having((f) => f.value, 'value', false),
+      );
+    });
   });
 
   group('stage 1: parse', () {
