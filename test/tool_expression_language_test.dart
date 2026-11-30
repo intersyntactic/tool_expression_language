@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:test/test.dart';
 import 'package:tool_expression_language/tool_expression_language.dart';
 
@@ -20,35 +22,86 @@ void main() {
 
   group('stage 1: parse', () {
     test('reads the same expression from JSON', () {
-      final expression = parse([
-        'endsWith',
-        ['lower', 'REPORT.DOCX'],
-        '.docx',
-      ]);
+      final expression = parse({
+        'endsWith': {
+          'text': {'lower': 'REPORT.DOCX'},
+          'suffix': '.docx',
+        },
+      });
 
-      expect(expression, isNotNull);
       expect(
-        evaluate(expression!),
+        evaluate(expression),
+        isA<Flag>().having((f) => f.value, 'value', true),
+      );
+    });
+
+    test('reads what jsonDecode makes, not only Dart literals', () {
+      final expression = parse(
+        jsonDecode(
+          '{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}',
+        ),
+      );
+
+      expect(
+        evaluate(expression),
         isA<Flag>().having((f) => f.value, 'value', true),
       );
     });
 
     test('a bare string is text, and true is a flag', () {
       expect(
-        parse('hi').map(evaluate),
+        evaluate(parse('hi')),
         isA<Text>().having((t) => t.text, 'text', 'hi'),
       );
       expect(
-        parse(true).map(evaluate),
+        evaluate(parse(true)),
         isA<Flag>().having((f) => f.value, 'value', true),
       );
     });
 
-    test('a shape it does not know is null, never a guess', () {
-      expect(parse(['lower']), isNull); // missing its operand
-      expect(parse(['lower', 'a', 'b']), isNull); // one too many
-      expect(parse(['shout', 'a']), isNull); // no such operation
-      expect(parse(42), isNull); // no numbers yet
+    test('a shape it does not know is refused, never guessed', () {
+      final refused = <Object?>[
+        <String, Object?>{}, // no operation named
+        {'shout': 'a'}, // no such operation
+        {'lower': 'a', 'endsWith': 'b'}, // two operations in one object
+        {
+          'endsWith': {'text': 'a'},
+        }, // missing an operand
+        {
+          'endsWith': {'text': 'a', 'suffix': 'b', 'sufix': 'c'},
+        }, // an operand it doesn't know
+        {'endsWith': 'a'}, // two operands, but not named
+        {
+          'lower': {'shout': 'a'},
+        }, // a bad expression inside a good one
+        ['lower', 'a'], // a list is a sequence, never an operation
+        42, // no numbers yet
+        null,
+      ];
+
+      for (final json in refused) {
+        expect(() => parse(json), throwsFormatException, reason: '$json');
+      }
+    });
+
+    test('a refusal says where in the tree it is', () {
+      expect(
+        () => parse({
+          'endsWith': {
+            'text': {
+              'lower': {'shout': 'a'},
+            },
+            'suffix': '.docx',
+          },
+        }),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('/endsWith/text/lower'),
+          ),
+        ),
+      );
     });
   });
 }

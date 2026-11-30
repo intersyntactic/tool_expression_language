@@ -18,7 +18,7 @@ Value evaluate(Expression expression) {
 
 Flag endsWith(Value text, Value suffix) {
   if (text is! Text || suffix is! Text) {
-    throw Exception('EndsWith can only operate on Text');
+    throw FormatException('EndsWith can only operate on Text');
   }
   return Flag(text.text.endsWith(suffix.text));
 }

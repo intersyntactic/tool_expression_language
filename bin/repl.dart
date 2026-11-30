@@ -2,7 +2,7 @@
 /// value.
 ///
 ///     dart run bin/repl.dart
-///     tel> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
+///     tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 ///     true
 ///
 /// `:q` (or end of input) quits. Restart it to pick up changes to lib/.
@@ -32,8 +32,12 @@ String _run(String line) {
   } on FormatException catch (e) {
     return 'not JSON: ${e.message}';
   }
-  final expression = parse(json);
-  if (expression == null) return 'not an expression: $line';
+  final Expression expression;
+  try {
+    expression = parse(json);
+  } on FormatException catch (e) {
+    return 'not an expression: ${e.message}';
+  }
   try {
     return _show(evaluate(expression));
   } on Object catch (e) {

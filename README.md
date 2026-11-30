@@ -28,10 +28,37 @@ built by hand, one stage at a time. Each stage ends with its tests passing.
      thing that reaches the airlock.
 5. The checker: `["lower", true]` is refused before anything runs.
 6. `propose` and `next(input, outcomes)`: a program that can only ask.
+   - Then: fresh models write the same new tools in both JSON shapes
+     (positional lists and one-key objects), each answer is run through
+     TEL and checked on its result and its order of actions, and the
+     tasks, harness and answers are committed here.
 
 An expression with two or more operands takes them as named parameters,
 `EndsWith(text: …, suffix: …)`, so a call can't swap them unnoticed. One
 with a single operand takes it positionally: `Lower(…)`, `Literal(…)`.
+
+The JSON follows the same rule. An operation is an object with exactly one
+key, its name; one operand is that key's value, and two or more are an
+object of named operands:
+
+```json
+{"lower": "REPORT.DOCX"}
+{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
+```
+
+- `parse` refuses an object with any other keys, outside or in: Dart's map
+  patterns match when the keys they name are present and ignore the rest,
+  so a misspelt `"sufix"` beside `"suffix"` needs an explicit check.
+- A hash is never taken of the JSON as received. The expression is parsed,
+  then written out again by TEL with its keys sorted, and that is hashed, so
+  key order, spacing and `\u` escapes can't change a hash.
+- Every JSON object is an operation; no object is a literal value. A record
+  is a one-operand form whose operand is its fields:
+  `{"record": {"title": …, "count": …}}`.
+- A JSON array only ever means "this operand is a sequence", as in
+  `{"concat": [a, b, c]}` or `{"list": [a, b]}`.
+- This differs from agent_loop's design, which uses positional lists
+  (`["endsWith", text, suffix]`).
 
 ```
 dart test
@@ -41,15 +68,15 @@ dart analyze --fatal-infos
 ## Trying expressions
 
 `bin/repl.dart` reads an expression as one line of JSON, works it out and
-prints its value. A bare string is text, `true` and `false` are flags, and a
-list starts with its operation's name.
+prints its value. A bare string is text, `true` and `false` are flags, and an
+object's one key is its operation's name.
 
 ```
 dart run bin/repl.dart
-tel> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
+tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 true
-tel> ["lower"]
-not an expression: ["lower"]
+tel> {"shout": "a"}
+not an expression: {"shout": "a"}
 tel> :q
 ```
 
