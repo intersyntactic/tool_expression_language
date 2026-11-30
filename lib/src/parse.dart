@@ -5,7 +5,7 @@ import 'value.dart';
 
 Expression parse(Object? json, [String at = '']) => switch (json) {
   String s => Literal(Text(s)),
-  bool b => Literal(Flag(b)),
+  bool b => Literal(Boolean(b)),
   _ => switch (JsonObject.parse(json)) {
     final o? => _parseOperation(o, at),
     null => throw FormatException('TEL found invalid JSON at: $at'),

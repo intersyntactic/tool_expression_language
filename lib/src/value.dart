@@ -4,9 +4,9 @@ sealed class Value {
 }
 
 /// True or false.
-final class Flag extends Value {
+final class Boolean extends Value {
   final bool value;
-  const Flag(this.value);
+  const Boolean(this.value);
 }
 
 /// A piece of text.

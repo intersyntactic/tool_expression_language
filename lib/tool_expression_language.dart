@@ -1,7 +1,7 @@
 /// A tool's expressions: a small language whose programs are data
 library;
 
-// Stage 1: Value (Text, Flag), Expression (Literal, Lower, EndsWith), evaluate.
+// Stage 1: Value (Text, Boolean), Expression (Literal, Lower, EndsWith), evaluate.
 
 export 'src/value.dart';
 export 'src/expression.dart';

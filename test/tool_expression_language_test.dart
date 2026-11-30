@@ -13,7 +13,7 @@ void main() {
 
       expect(
         evaluate(expression),
-        isA<Flag>().having((f) => f.value, 'value', true),
+        isA<Boolean>().having((f) => f.value, 'value', true),
       );
     });
 
@@ -31,7 +31,7 @@ void main() {
 
       expect(
         evaluate(expression),
-        isA<Flag>().having((f) => f.value, 'value', true),
+        isA<Boolean>().having((f) => f.value, 'value', true),
       );
     });
 
@@ -44,18 +44,18 @@ void main() {
 
       expect(
         evaluate(expression),
-        isA<Flag>().having((f) => f.value, 'value', true),
+        isA<Boolean>().having((f) => f.value, 'value', true),
       );
     });
 
-    test('a bare string is text, and true is a flag', () {
+    test('a bare string is text, and true is a boolean', () {
       expect(
         evaluate(parse('hi')),
         isA<Text>().having((t) => t.text, 'text', 'hi'),
       );
       expect(
         evaluate(parse(true)),
-        isA<Flag>().having((f) => f.value, 'value', true),
+        isA<Boolean>().having((f) => f.value, 'value', true),
       );
     });
 

@@ -68,7 +68,7 @@ dart analyze --fatal-infos
 ## Trying expressions
 
 `bin/repl.dart` reads an expression as one line of JSON, works it out and
-prints its value. A bare string is text, `true` and `false` are flags, and an
+prints its value. A bare string is text, `true` and `false` are booleans, and an
 object's one key is its operation's name.
 
 ```

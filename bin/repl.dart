@@ -51,5 +51,5 @@ String _run(String line) {
 /// [value] as JSON writes it.
 String _show(Value value) => switch (value) {
   Text(:final text) => '"$text"',
-  Flag(:final value) => '$value',
+  Boolean(:final value) => '$value',
 };
