@@ -1,35 +1,95 @@
-# tool_terms
+# tool_expression_language
 
-The term language from
+TEL, the tool expression language from
 [agent_loop's tools-as-data design](https://github.com/intersyntactic/agent_loop/pull/35),
 built by hand, one stage at a time. Each stage ends with its tests passing.
 
-1. Values and three terms: `Literal`, `Lower`, `EndsWith`; `evaluate`, and
-   `parse` from JSON, which grows by one case with each new term.
+1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
+   and `parse` from JSON, which grows by one case with each new expression.
+   - Decided: `lower` uses TEL's own table, generated from Unicode 18.0.0's
+     `UnicodeData.txt` by `tools/generate_to_lower_map.dart`, never Dart's
+     `toLowerCase`, whose answers differ between the VM and the web.
+   - For now: one character lowers to one character. `SpecialCasing.txt`
+     is left out, so `İ` lowers to `i` rather than `i` plus a dot, and a
+     final `Σ` lowers to `σ` rather than `ς`.
 2. `if`: a form, which evaluates only the branch it picks.
 3. `input`, `let` and `var`: names that can't shadow each other.
-4. The checker: `["lower", true]` is refused before anything runs.
-5. `propose` and `next(input, outcomes)`: a program that can only ask.
+4. A readable syntax: a tokenizer and a parser (a Pratt parser, for
+   operators like `>` in the middle) that read
+   `let label = if size > 100 { "big" } else { "small" }; label`
+   into the same tree as the JSON, and a printer that writes a tree back
+   out that way. JSON stays the one form that's stored and hashed; this
+   one is for people.
+   - Decided: a record is written `record { name: …, count: … }`, so a `{`
+     after `if` or `else` is always a branch, never a record.
+   - Open: `input` and `bound` as reserved words, so `bound.drive` can't be
+     shadowed by a `let bound`, the way the JSON's separate forms can't be.
+   - Open: making `propose` stand out from ordinary calls, since it's the one
+     thing that reaches the airlock.
+5. The checker: `["lower", true]` is refused before anything runs.
+6. `propose` and `next(input, outcomes)`: a program that can only ask.
+   - Then: fresh models write the same new tools in both JSON shapes
+     (positional lists and one-key objects), each answer is run through
+     TEL and checked on its result and its order of actions, and the
+     tasks, harness and answers are committed here.
+
+An expression with two or more operands takes them as named parameters,
+`EndsWith(text: …, suffix: …)`, so a call can't swap them unnoticed. One
+with a single operand takes it positionally: `Lower(…)`, `Literal(…)`.
+
+The JSON follows the same rule. An operation is an object with exactly one
+key, its name; one operand is that key's value, and two or more are an
+object of named operands:
+
+```json
+{"lower": "REPORT.DOCX"}
+{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
+```
+
+- In TEL, "JSON" means text, never the maps and lists decoded from it.
+  `parse` reads JSON, decoding it with checked_json, which refuses a key
+  named twice in one object; `jsonDecode` would keep the last and drop the
+  other without a word. `parseDecoded` reads values already decoded, such
+  as an expression inside a larger document checked_json read.
+- Parsing refuses an object with any other keys, outside or in: Dart's map
+  patterns match when the keys they name are present and ignore the rest,
+  so a misspelt `"sufix"` beside `"suffix"` needs an explicit check.
+- A hash is never taken of the JSON as received. The expression is parsed,
+  then written out again by TEL with its keys sorted, and that is hashed, so
+  key order, spacing and `\u` escapes can't change a hash.
+- Every JSON object is an operation; no object is a literal value. A record
+  is a one-operand form whose operand is its fields:
+  `{"record": {"title": …, "count": …}}`.
+- A JSON array only ever means "this operand is a sequence", as in
+  `{"concat": [a, b, c]}` or `{"list": [a, b]}`.
+- agent_loop's design (https://github.com/intersyntactic/agent_loop/pull/35)
+  wrote positional lists (`["endsWith", text, suffix]`); it now takes this
+  shape instead.
 
 ```
 dart test
 dart analyze --fatal-infos
 ```
 
-## Trying terms
+## Trying expressions
 
-`bin/repl.dart` reads a term as one line of JSON, works it out and prints
-its value. A bare string is text, `true` and `false` are flags, and a list
-starts with its operation's name.
+`bin/repl.dart` reads an expression as one line of JSON, works it out and
+prints its value. A bare string is text, `true` and `false` are booleans,
+and an object's one key is its operation's name. A refusal names where in
+the tree it happened, as a JSON Pointer.
 
 ```
 dart run bin/repl.dart
-terms> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
+tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 true
-terms> ["lower"]
-not a term: ["lower"]
-terms> :q
+tel> {"endsWith": {"suffix": ".docx", "text": "report.pdf"}}
+false
+tel> {"endsWith": {"text": {"lower": {"shout": "a"}}, "suffix": ".docx"}}
+not an expression: No valid operation found, at: /endsWith/text/lower
+tel> {"lower": "a", "lower": "b"}
+not an expression: duplicate key "lower"
+tel> :q
 ```
 
-Restart it after changing `lib/`. A term that fails while evaluating is
-reported and the session carries on.
+Restart it after changing `lib/`. An expression that fails while evaluating
+is reported and the session carries on.

@@ -1,5 +1,5 @@
-name: tool_terms
-description: A tool's terms, built by hand one stage at a time.
+name: tool_expression_language
+description: TEL, the tool expression language, built by hand one stage at a time.
 version: 0.0.1
 publish_to: none
 
@@ -9,3 +9,5 @@ environment:
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
+dependencies:
+  checked_json: ^0.4.0

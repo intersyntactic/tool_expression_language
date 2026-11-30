@@ -1,20 +1,20 @@
-/// Reads a term as one line of JSON, works it out, and prints its value.
+/// Reads an expression as one line of JSON, works it out, and prints its
+/// value.
 ///
 ///     dart run bin/repl.dart
-///     terms> ["endsWith", ["lower", "REPORT.DOCX"], ".docx"]
+///     tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 ///     true
 ///
 /// `:q` (or end of input) quits. Restart it to pick up changes to lib/.
 library;
 
-import 'dart:convert' show jsonDecode;
 import 'dart:io';
 
-import 'package:tool_terms/tool_terms.dart';
+import 'package:tool_expression_language/tool_expression_language.dart';
 
 void main() {
   while (true) {
-    stdout.write('terms> ');
+    stdout.write('tel> ');
     final line = stdin.readLineSync()?.trim();
     // wire-ok: the one command typed at the prompt, read once here
     if (line == null || line == ':q') return;
@@ -25,20 +25,18 @@ void main() {
 
 /// [line] read, parsed, worked out and shown, or why it couldn't be.
 String _run(String line) {
-  final Object? json;
+  final Expression expression;
   try {
-    json = jsonDecode(line);
+    expression = parse(line);
   } on FormatException catch (e) {
-    return 'not JSON: ${e.message}';
+    return 'not an expression: ${e.message}';
   }
-  final term = parse(json);
-  if (term == null) return 'not a term: $line';
   try {
-    return _show(evaluate(term));
+    return _show(evaluate(expression));
   } on Object catch (e) {
-    // The REPL is where a bad term gets tried, so it reports and carries
-    // on rather than ending the session; the checker (stage 5) will stop
-    // such terms before they run.
+    // The REPL is where a bad expression gets tried, so it reports and
+    // carries on rather than ending the session; the checker (stage 5)
+    // will stop such expressions before they run.
     return 'failed while evaluating: $e';
   }
 }
@@ -46,5 +44,5 @@ String _run(String line) {
 /// [value] as JSON writes it.
 String _show(Value value) => switch (value) {
   Text(:final text) => '"$text"',
-  Flag(:final value) => '$value',
+  Boolean(:final value) => '$value',
 };
