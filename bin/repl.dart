@@ -8,9 +8,10 @@
 /// `:q` (or end of input) quits. Restart it to pick up changes to lib/.
 library;
 
-import 'dart:convert' show jsonDecode;
 import 'dart:io';
 
+import 'package:checked_json/checked_json.dart'
+    show decodeJsonRefusingDuplicateKeysAndUnsafeIntegers;
 import 'package:tool_expression_language/tool_expression_language.dart';
 
 void main() {
@@ -28,7 +29,7 @@ void main() {
 String _run(String line) {
   final Object? json;
   try {
-    json = jsonDecode(line);
+    json = decodeJsonRefusingDuplicateKeysAndUnsafeIntegers(line);
   } on FormatException catch (e) {
     return 'not JSON: ${e.message}';
   }

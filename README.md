@@ -57,8 +57,9 @@ object of named operands:
   `{"record": {"title": …, "count": …}}`.
 - A JSON array only ever means "this operand is a sequence", as in
   `{"concat": [a, b, c]}` or `{"list": [a, b]}`.
-- This differs from agent_loop's design, which uses positional lists
-  (`["endsWith", text, suffix]`).
+- agent_loop's design (https://github.com/intersyntactic/agent_loop/pull/35)
+  wrote positional lists (`["endsWith", text, suffix]`); it now takes this
+  shape instead.
 
 ```
 dart test
@@ -68,15 +69,20 @@ dart analyze --fatal-infos
 ## Trying expressions
 
 `bin/repl.dart` reads an expression as one line of JSON, works it out and
-prints its value. A bare string is text, `true` and `false` are booleans, and an
-object's one key is its operation's name.
+prints its value. A bare string is text, `true` and `false` are booleans,
+and an object's one key is its operation's name. A refusal names where in
+the tree it happened, as a JSON Pointer.
 
 ```
 dart run bin/repl.dart
 tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 true
-tel> {"shout": "a"}
-not an expression: {"shout": "a"}
+tel> {"endsWith": {"suffix": ".docx", "text": "report.pdf"}}
+false
+tel> {"endsWith": {"text": {"lower": {"shout": "a"}}, "suffix": ".docx"}}
+not an expression: No valid operation found, at: /endsWith/text/lower
+tel> {"lower": "a", "lower": "b"}
+not JSON: duplicate key "lower"
 tel> :q
 ```
 

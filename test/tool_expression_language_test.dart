@@ -35,6 +35,19 @@ void main() {
       );
     });
 
+    test('reads named operands in either order', () {
+      final expression = parse(
+        jsonDecode(
+          '{"endsWith": {"suffix": ".docx", "text": {"lower": "REPORT.DOCX"}}}',
+        ),
+      );
+
+      expect(
+        evaluate(expression),
+        isA<Boolean>().having((f) => f.value, 'value', true),
+      );
+    });
+
     test('reads what jsonDecode makes, not only Dart literals', () {
       final expression = parse(
         jsonDecode(
