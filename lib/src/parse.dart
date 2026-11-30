@@ -3,7 +3,22 @@ import 'package:checked_json/checked_json.dart';
 import 'expression.dart';
 import 'value.dart';
 
-Expression parse(Object? json, [String at = '']) => switch (json) {
+/// The expression [text] spells, as JSON text from outside.
+///
+/// A [FormatException] when [text] isn't JSON, names a key twice in one
+/// object, or isn't an expression; a refusal of the expression says where
+/// in the tree it is, as a JSON Pointer.
+Expression parse(String text) =>
+    parseDecodedJson(decodeJsonRefusingDuplicateKeysAndUnsafeIntegers(text));
+
+/// The expression [json] spells, for JSON that is already decoded, such as
+/// an expression inside a larger document that checked_json has read.
+///
+/// Decode text with [parse] instead: once a map exists, a key that was
+/// written twice is already lost.
+Expression parseDecodedJson(Object? json) => _parse(json, '');
+
+Expression _parse(Object? json, String at) => switch (json) {
   String s => Literal(Text(s)),
   bool b => Literal(Boolean(b)),
   _ => switch (JsonObject.parse(json)) {
@@ -14,7 +29,7 @@ Expression parse(Object? json, [String at = '']) => switch (json) {
 
 Expression _parseOperation(JsonObject o, [String at = '']) =>
     switch (o.keys.toList()) {
-      ['lower'] => Lower(parse(o['lower'], '$at/lower')),
+      ['lower'] => Lower(_parse(o['lower'], '$at/lower')),
       ['endsWith'] => _parseEndsWith(o, at: '$at/endsWith'),
       _ => throw FormatException('No valid operation found, at: $at'),
     };
@@ -29,7 +44,7 @@ EndsWith _parseEndsWith(JsonObject o, {String at = ''}) {
   }
 
   return EndsWith(
-    text: parse(paramsObject['text'], '$at/text'),
-    suffix: parse(paramsObject['suffix'], '$at/suffix'),
+    text: _parse(paramsObject['text'], '$at/text'),
+    suffix: _parse(paramsObject['suffix'], '$at/suffix'),
   );
 }

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:test/test.dart';
 import 'package:tool_expression_language/tool_expression_language.dart';
 
@@ -21,8 +19,8 @@ void main() {
   });
 
   group('stage 1: parse', () {
-    test('reads the same expression from JSON', () {
-      final expression = parse({
+    test('reads the same expression from decoded JSON', () {
+      final expression = parseDecodedJson({
         'endsWith': {
           'text': {'lower': 'REPORT.DOCX'},
           'suffix': '.docx',
@@ -37,9 +35,7 @@ void main() {
 
     test('reads named operands in either order', () {
       final expression = parse(
-        jsonDecode(
-          '{"endsWith": {"suffix": ".docx", "text": {"lower": "REPORT.DOCX"}}}',
-        ),
+        '{"endsWith": {"suffix": ".docx", "text": {"lower": "REPORT.DOCX"}}}',
       );
 
       expect(
@@ -48,11 +44,9 @@ void main() {
       );
     });
 
-    test('reads what jsonDecode makes, not only Dart literals', () {
+    test('reads JSON text', () {
       final expression = parse(
-        jsonDecode(
-          '{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}',
-        ),
+        '{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}',
       );
 
       expect(
@@ -63,13 +57,24 @@ void main() {
 
     test('a bare string is text, and true is a boolean', () {
       expect(
-        evaluate(parse('hi')),
+        evaluate(parse('"hi"')),
         isA<Text>().having((t) => t.text, 'text', 'hi'),
       );
       expect(
-        evaluate(parse(true)),
+        evaluate(parse('true')),
         isA<Boolean>().having((f) => f.value, 'value', true),
       );
+    });
+
+    test('text that is not JSON, or names a key twice, is refused', () {
+      for (final text in [
+        'hi', // a string needs its quotes
+        '{"lower": "a"', // unfinished
+        '{"lower": "a", "lower": "b"}', // jsonDecode would keep only "b"
+        '{"endsWith": {"text": "a", "text": "b", "suffix": "c"}}',
+      ]) {
+        expect(() => parse(text), throwsFormatException, reason: text);
+      }
     });
 
     test('a shape it does not know is refused, never guessed', () {
@@ -93,13 +98,17 @@ void main() {
       ];
 
       for (final json in refused) {
-        expect(() => parse(json), throwsFormatException, reason: '$json');
+        expect(
+          () => parseDecodedJson(json),
+          throwsFormatException,
+          reason: '$json',
+        );
       }
     });
 
     test('a refusal says where in the tree it is', () {
       expect(
-        () => parse({
+        () => parseDecodedJson({
           'endsWith': {
             'text': {
               'lower': {'shout': 'a'},

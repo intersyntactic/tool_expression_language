@@ -10,8 +10,6 @@ library;
 
 import 'dart:io';
 
-import 'package:checked_json/checked_json.dart'
-    show decodeJsonRefusingDuplicateKeysAndUnsafeIntegers;
 import 'package:tool_expression_language/tool_expression_language.dart';
 
 void main() {
@@ -27,15 +25,9 @@ void main() {
 
 /// [line] read, parsed, worked out and shown, or why it couldn't be.
 String _run(String line) {
-  final Object? json;
-  try {
-    json = decodeJsonRefusingDuplicateKeysAndUnsafeIntegers(line);
-  } on FormatException catch (e) {
-    return 'not JSON: ${e.message}';
-  }
   final Expression expression;
   try {
-    expression = parse(json);
+    expression = parse(line);
   } on FormatException catch (e) {
     return 'not an expression: ${e.message}';
   }

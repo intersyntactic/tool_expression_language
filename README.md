@@ -46,6 +46,10 @@ object of named operands:
 {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 ```
 
+- `parse` reads JSON text, decoding it with checked_json, which refuses a
+  key named twice in one object; `jsonDecode` would keep the last and drop
+  the other without a word. `parseDecodedJson` reads JSON that is already
+  decoded, such as an expression inside a larger document checked_json read.
 - `parse` refuses an object with any other keys, outside or in: Dart's map
   patterns match when the keys they name are present and ignore the rest,
   so a misspelt `"sufix"` beside `"suffix"` needs an explicit check.
@@ -82,7 +86,7 @@ false
 tel> {"endsWith": {"text": {"lower": {"shout": "a"}}, "suffix": ".docx"}}
 not an expression: No valid operation found, at: /endsWith/text/lower
 tel> {"lower": "a", "lower": "b"}
-not JSON: duplicate key "lower"
+not an expression: duplicate key "lower"
 tel> :q
 ```
 
