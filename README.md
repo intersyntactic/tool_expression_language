@@ -46,11 +46,12 @@ object of named operands:
 {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
 ```
 
-- `parse` reads JSON text, decoding it with checked_json, which refuses a
-  key named twice in one object; `jsonDecode` would keep the last and drop
-  the other without a word. `parseDecodedJson` reads JSON that is already
-  decoded, such as an expression inside a larger document checked_json read.
-- `parse` refuses an object with any other keys, outside or in: Dart's map
+- In TEL, "JSON" means text, never the maps and lists decoded from it.
+  `parse` reads JSON, decoding it with checked_json, which refuses a key
+  named twice in one object; `jsonDecode` would keep the last and drop the
+  other without a word. `parseDecoded` reads values already decoded, such
+  as an expression inside a larger document checked_json read.
+- Parsing refuses an object with any other keys, outside or in: Dart's map
   patterns match when the keys they name are present and ignore the rest,
   so a misspelt `"sufix"` beside `"suffix"` needs an explicit check.
 - A hash is never taken of the JSON as received. The expression is parsed,

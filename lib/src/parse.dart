@@ -3,20 +3,20 @@ import 'package:checked_json/checked_json.dart';
 import 'expression.dart';
 import 'value.dart';
 
-/// The expression [text] spells, as JSON text from outside.
+/// The expression the JSON text [json] spells.
 ///
-/// A [FormatException] when [text] isn't JSON, names a key twice in one
+/// A [FormatException] when [json] isn't JSON, names a key twice in one
 /// object, or isn't an expression; a refusal of the expression says where
 /// in the tree it is, as a JSON Pointer.
-Expression parse(String text) =>
-    parseDecodedJson(decodeJsonRefusingDuplicateKeysAndUnsafeIntegers(text));
+Expression parse(String json) =>
+    parseDecoded(decodeJsonRefusingDuplicateKeysAndUnsafeIntegers(json));
 
-/// The expression [json] spells, for JSON that is already decoded, such as
-/// an expression inside a larger document that checked_json has read.
+/// The expression [value] spells, where [value] was decoded from JSON
+/// already, such as an expression inside a larger document checked_json read.
 ///
-/// Decode text with [parse] instead: once a map exists, a key that was
+/// Give text to [parse] instead: once a map exists, a key that was
 /// written twice is already lost.
-Expression parseDecodedJson(Object? json) => _parse(json, '');
+Expression parseDecoded(Object? value) => _parse(value, '');
 
 Expression _parse(Object? json, String at) => switch (json) {
   String s => Literal(Text(s)),

@@ -20,7 +20,7 @@ void main() {
 
   group('stage 1: parse', () {
     test('reads the same expression from decoded JSON', () {
-      final expression = parseDecodedJson({
+      final expression = parseDecoded({
         'endsWith': {
           'text': {'lower': 'REPORT.DOCX'},
           'suffix': '.docx',
@@ -99,7 +99,7 @@ void main() {
 
       for (final json in refused) {
         expect(
-          () => parseDecodedJson(json),
+          () => parseDecoded(json),
           throwsFormatException,
           reason: '$json',
         );
@@ -108,7 +108,7 @@ void main() {
 
     test('a refusal says where in the tree it is', () {
       expect(
-        () => parseDecodedJson({
+        () => parseDecoded({
           'endsWith': {
             'text': {
               'lower': {'shout': 'a'},
