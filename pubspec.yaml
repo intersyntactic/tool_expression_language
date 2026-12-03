@@ -10,4 +10,5 @@ dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
 dependencies:
-  checked_json: ^0.4.0
+  is_tool_expression_vocabulary:
+    path: ../tool_expression_vocabulary

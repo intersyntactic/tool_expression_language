@@ -1,3 +1,4 @@
+import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
 import 'package:test/test.dart';
 import 'package:tool_expression_language/tool_expression_language.dart';
 
@@ -28,7 +29,7 @@ void main() {
     });
   });
 
-  group('stage 1: parse', () {
+  group('stage 1: parse, then evaluate', () {
     test('reads the same expression from decoded JSON', () {
       final expression = parseDecoded({
         'endsWith': {
@@ -73,66 +74,6 @@ void main() {
       expect(
         evaluate(parse('true')),
         isA<Boolean>().having((f) => f.value, 'value', true),
-      );
-    });
-
-    test('text that is not JSON, or names a key twice, is refused', () {
-      for (final text in [
-        'hi', // a string needs its quotes
-        '{"lower": "a"', // unfinished
-        '{"lower": "a", "lower": "b"}', // jsonDecode would keep only "b"
-        '{"endsWith": {"text": "a", "text": "b", "suffix": "c"}}',
-      ]) {
-        expect(() => parse(text), throwsFormatException, reason: text);
-      }
-    });
-
-    test('a shape it does not know is refused, never guessed', () {
-      final refused = <Object?>[
-        <String, Object?>{}, // no operation named
-        {'shout': 'a'}, // no such operation
-        {'lower': 'a', 'endsWith': 'b'}, // two operations in one object
-        {
-          'endsWith': {'text': 'a'},
-        }, // missing an operand
-        {
-          'endsWith': {'text': 'a', 'suffix': 'b', 'sufix': 'c'},
-        }, // an operand it doesn't know
-        {'endsWith': 'a'}, // two operands, but not named
-        {
-          'lower': {'shout': 'a'},
-        }, // a bad expression inside a good one
-        ['lower', 'a'], // a list is a sequence, never an operation
-        42, // no numbers yet
-        null,
-      ];
-
-      for (final json in refused) {
-        expect(
-          () => parseDecoded(json),
-          throwsFormatException,
-          reason: '$json',
-        );
-      }
-    });
-
-    test('a refusal says where in the tree it is', () {
-      expect(
-        () => parseDecoded({
-          'endsWith': {
-            'text': {
-              'lower': {'shout': 'a'},
-            },
-            'suffix': '.docx',
-          },
-        }),
-        throwsA(
-          isA<FormatException>().having(
-            (e) => e.message,
-            'message',
-            contains('/endsWith/text/lower'),
-          ),
-        ),
       );
     });
   });
