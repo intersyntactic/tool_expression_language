@@ -4,6 +4,15 @@ TEL, the tool expression language from
 [agent_loop's tools-as-data design](https://github.com/intersyntactic/agent_loop/pull/35),
 built by hand, one stage at a time. Each stage ends with its tests passing.
 
+What an expression is, and how one is read from JSON (`Value`,
+`Expression`, `parse`, `parseDecoded`), lives in
+[is_tool_expression_vocabulary](https://github.com/intersyntactic/tool_expression_vocabulary),
+shared with packages that write expressions without running them. This
+package works them out: `evaluate`. Code that uses TEL imports both. A new
+form is added there first; `evaluate`'s switch then stops compiling here
+until it handles it. `input`, `record` and `list` arrive that way next,
+ahead of the stages below.
+
 1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
    and `parse` from JSON, which grows by one case with each new expression.
    - Decided: `lower` uses TEL's own table, generated from Unicode 18.0.0's

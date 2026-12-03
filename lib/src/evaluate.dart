@@ -1,6 +1,6 @@
-import 'expression.dart';
+import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
+
 import 'to_lower_map.dart';
-import 'value.dart';
 
 Value evaluate(Expression expression) {
   return switch (expression) {
