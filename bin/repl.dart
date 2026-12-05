@@ -47,4 +47,6 @@ String _show(Value value) => switch (value) {
   Text(:final text) => '"$text"',
   Boolean(:final value) => '$value',
   ListValue(:final items) => '[${items.map(_show).join(', ')}]',
+  RecordValue(:final entries) =>
+    '{${entries.entries.map((e) => '"${e.key.key}": ${_show(e.value)}').join(', ')}}',
 };
