@@ -2,17 +2,30 @@ import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart
 
 import 'to_lower_map.dart';
 
-Value evaluate(Expression expression) {
+/// The answer to [expression], with each parameter reference standing for
+/// its value in [arguments].
+Value evaluate(
+  Expression expression, {
+  Map<ParameterName, Value> arguments = const {},
+}) {
+  Value inner(Expression expression) =>
+      evaluate(expression, arguments: arguments);
+
   return switch (expression) {
     Literal(:final value) => value,
-    Lower(:final expression) => switch (evaluate(expression)) {
+    Lower(:final text) => switch (inner(text)) {
       Boolean() => throw Exception('Lower can only be used on Text'),
       Text(:final text) => Text(_toLower(text)),
     },
     EndsWith(:final text, :final suffix) => _endsWith(
-      evaluate(text),
-      evaluate(suffix),
+      inner(text),
+      inner(suffix),
     ),
+    ParameterReference(:final parameter) =>
+      arguments[parameter] ??
+          (throw ArgumentError(
+            'no argument for parameter "${parameter.name}"',
+          )),
   };
 }
 
