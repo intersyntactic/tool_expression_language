@@ -14,13 +14,15 @@ Value evaluate(
   return switch (expression) {
     Literal(:final value) => value,
     Lower(:final text) => switch (inner(text)) {
-      Boolean() => throw Exception('Lower can only be used on Text'),
+      Boolean() ||
+      ListValue() => throw Exception('Lower can only be used on Text'),
       Text(:final text) => Text(_toLower(text)),
     },
     EndsWith(:final text, :final suffix) => _endsWith(
       inner(text),
       inner(suffix),
     ),
+    ListOf(:final items) => ListValue([for (final item in items) inner(item)]),
     ParameterReference(:final parameter) =>
       arguments[parameter] ??
           (throw ArgumentError(

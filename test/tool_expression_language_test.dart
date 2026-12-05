@@ -63,6 +63,42 @@ void main() {
     });
   });
 
+  group('lists', () {
+    test('a list works out to its items\' answers, in order', () {
+      final expression = parse(
+        '{"listOf": {"items": [{"lower": {"text": "A"}}, "B", true]}}',
+      );
+
+      expect(
+        evaluate(expression),
+        ListValue([Text('a'), Text('B'), Boolean(true)]),
+      );
+    });
+
+    test('an empty list works out to an empty list', () {
+      expect(evaluate(ListOf(items: [])), ListValue([]));
+    });
+
+    test('lower refuses a list', () {
+      expect(
+        () => evaluate(Lower(text: ListOf(items: [Literal(Text('A'))]))),
+        throwsException,
+      );
+    });
+
+    test('endsWith refuses a list', () {
+      expect(
+        () => evaluate(
+          EndsWith(
+            text: ListOf(items: [Literal(Text('a.docx'))]),
+            suffix: Literal(Text('.docx')),
+          ),
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('stage 1: parse, then evaluate', () {
     test('reads the same expression from decoded JSON', () {
       final expression = parseDecoded({
