@@ -46,4 +46,5 @@ String _run(String line) {
 String _show(Value value) => switch (value) {
   Text(:final text) => '"$text"',
   Boolean(:final value) => '$value',
+  ListValue(:final items) => '[${items.map(_show).join(', ')}]',
 };
