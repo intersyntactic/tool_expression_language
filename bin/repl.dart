@@ -2,7 +2,7 @@
 /// value.
 ///
 ///     dart run bin/repl.dart
-///     tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
+///     tel> {"endsWith": {"text": {"lower": {"text": "REPORT.DOCX"}}, "suffix": ".docx"}}
 ///     true
 ///
 /// `:q` (or end of input) quits. Restart it to pick up changes to lib/.

@@ -42,17 +42,20 @@ ahead of the stages below.
      TEL and checked on its result and its order of actions, and the
      tasks, harness and answers are committed here.
 
-An expression with two or more operands takes them as named parameters,
-`EndsWith(text: …, suffix: …)`, so a call can't swap them unnoticed. One
-with a single operand takes it positionally: `Lower(…)`, `Literal(…)`.
+An expression takes its operands as named parameters, even when there is
+only one: `Lower(text: …)`, `EndsWith(text: …, suffix: …)`, so a call can't
+swap them unnoticed. `Literal(…)` is the exception, since in JSON it is the
+bare value itself.
 
 The JSON follows the same rule. An operation is an object with exactly one
-key, its name; one operand is that key's value, and two or more are an
-object of named operands:
+key, its name, whose value is an object of named operands. The key is the
+Dart class name and each operand's key is its field name, both starting
+lower-case:
 
 ```json
-{"lower": "REPORT.DOCX"}
-{"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
+{"lower": {"text": "REPORT.DOCX"}}
+{"endsWith": {"text": {"lower": {"text": "REPORT.DOCX"}}, "suffix": ".docx"}}
+{"parameterReference": {"parameter": "fileName"}}
 ```
 
 - In TEL, "JSON" means text, never the maps and lists decoded from it.
@@ -89,13 +92,13 @@ the tree it happened, as a JSON Pointer.
 
 ```
 dart run bin/repl.dart
-tel> {"endsWith": {"text": {"lower": "REPORT.DOCX"}, "suffix": ".docx"}}
+tel> {"endsWith": {"text": {"lower": {"text": "REPORT.DOCX"}}, "suffix": ".docx"}}
 true
 tel> {"endsWith": {"suffix": ".docx", "text": "report.pdf"}}
 false
-tel> {"endsWith": {"text": {"lower": {"shout": "a"}}, "suffix": ".docx"}}
-not an expression: No valid operation found, at: /endsWith/text/lower
-tel> {"lower": "a", "lower": "b"}
+tel> {"endsWith": {"text": {"lower": {"text": {"shout": "a"}}}, "suffix": ".docx"}}
+not an expression: No valid operation found, at: /endsWith/text/lower/text
+tel> {"lower": {"text": "a"}, "lower": {"text": "b"}}
 not an expression: duplicate key "lower"
 tel> :q
 ```
