@@ -10,8 +10,8 @@ What an expression is, and how one is read from JSON (`Value`,
 shared with packages that write expressions without running them. This
 package works them out: `evaluate`. Code that uses TEL imports both. A new
 form is added there first; `evaluate`'s switch then stops compiling here
-until it handles it. `parameterReference` and `listOf` arrived that way,
-and `record` comes next, ahead of the stages below.
+until it handles it. `parameterReference`, `listOf` and `recordOf` arrived
+that way, ahead of the stages below.
 
 1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
    and `parse` from JSON, which grows by one case with each new expression.
@@ -57,6 +57,7 @@ lower-case:
 {"endsWith": {"text": {"lower": {"text": "REPORT.DOCX"}}, "suffix": ".docx"}}
 {"parameterReference": {"parameter": "fileName"}}
 {"listOf": {"items": [{"lower": {"text": "A"}}, "B", true]}}
+{"recordOf": {"entries": {"name": "report", "draft": true}}}
 ```
 
 - In TEL, "JSON" means text, never the maps and lists decoded from it.
@@ -71,8 +72,8 @@ lower-case:
   then written out again by TEL with its keys sorted, and that is hashed, so
   key order, spacing and `\u` escapes can't change a hash.
 - Every JSON object is an operation; no object is a literal value. A record
-  is a one-operand form whose operand is its fields:
-  `{"record": {"title": …, "count": …}}`.
+  is written with `recordOf`, whose `entries` are its fields:
+  `{"recordOf": {"entries": {"title": …, "count": …}}}`.
 - A JSON array only ever means "this operand is a sequence", as in
   `{"listOf": {"items": [a, b]}}`. A bare array is refused.
 - agent_loop's design (https://github.com/intersyntactic/agent_loop/pull/35)

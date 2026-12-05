@@ -63,6 +63,47 @@ void main() {
     });
   });
 
+  group('records', () {
+    test('a record works out each entry under its key', () {
+      final expression = parse(
+        '{"recordOf": {"entries": {"name": {"lower": {"text": "REPORT"}}, '
+        '"tags": {"listOf": {"items": ["a"]}}, "draft": true}}}',
+      );
+
+      expect(
+        evaluate(expression),
+        RecordValue({
+          RecordKey.of('name'): Text('report'),
+          RecordKey.of('tags'): ListValue([Text('a')]),
+          RecordKey.of('draft'): Boolean(true),
+        }),
+      );
+    });
+
+    test('an empty record works out to an empty record', () {
+      expect(evaluate(RecordOf(entries: {})), RecordValue({}));
+    });
+
+    test('lower refuses a record', () {
+      expect(
+        () => evaluate(Lower(text: RecordOf(entries: {}))),
+        throwsException,
+      );
+    });
+
+    test('endsWith refuses a record', () {
+      expect(
+        () => evaluate(
+          EndsWith(
+            text: RecordOf(entries: {}),
+            suffix: Literal(Text('.docx')),
+          ),
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('lists', () {
     test('a list works out to its items\' answers, in order', () {
       final expression = parse(

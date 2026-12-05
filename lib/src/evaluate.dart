@@ -15,7 +15,8 @@ Value evaluate(
     Literal(:final value) => value,
     Lower(:final text) => switch (inner(text)) {
       Boolean() ||
-      ListValue() => throw Exception('Lower can only be used on Text'),
+      ListValue() ||
+      RecordValue() => throw Exception('Lower can only be used on Text'),
       Text(:final text) => Text(_toLower(text)),
     },
     EndsWith(:final text, :final suffix) => _endsWith(
@@ -23,6 +24,9 @@ Value evaluate(
       inner(suffix),
     ),
     ListOf(:final items) => ListValue([for (final item in items) inner(item)]),
+    RecordOf(:final entries) => RecordValue({
+      for (final MapEntry(:key, :value) in entries.entries) key: inner(value),
+    }),
     ParameterReference(:final parameter) =>
       arguments[parameter] ??
           (throw ArgumentError(
