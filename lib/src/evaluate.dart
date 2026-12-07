@@ -15,6 +15,7 @@ Value evaluate(
     Literal(:final value) => value,
     Lower(:final text) => switch (inner(text)) {
       Boolean() ||
+      WholeNumber() ||
       ListValue() ||
       RecordValue() => throw Exception('Lower can only be used on Text'),
       Text(:final text) => Text(_toLower(text)),

@@ -104,6 +104,43 @@ void main() {
     });
   });
 
+  group('whole numbers', () {
+    test('a whole number read from JSON works out to itself', () {
+      expect(evaluate(parse('3')), WholeNumber.of(3));
+    });
+
+    test('an integer argument fills a parameter reference unchanged', () {
+      final count = ParameterName.of('count');
+
+      expect(
+        evaluate(
+          ParameterReference(parameter: count),
+          arguments: {count: WholeNumber.of(42)},
+        ),
+        WholeNumber.of(42),
+      );
+    });
+
+    test('lower refuses a whole number', () {
+      expect(
+        () => evaluate(Lower(text: Literal(WholeNumber.of(3)))),
+        throwsException,
+      );
+    });
+
+    test('endsWith refuses a whole number', () {
+      expect(
+        () => evaluate(
+          EndsWith(
+            text: Literal(WholeNumber.of(13)),
+            suffix: Literal(Text('3')),
+          ),
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('lists', () {
     test('a list works out to its items\' answers, in order', () {
       final expression = parse(
