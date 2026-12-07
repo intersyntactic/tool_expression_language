@@ -8,6 +8,7 @@
 /// `:q` (or end of input) quits. Restart it to pick up changes to lib/.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
@@ -43,10 +44,4 @@ String _run(String line) {
 }
 
 /// [value] as JSON writes it.
-String _show(Value value) => switch (value) {
-  Text(:final text) => '"$text"',
-  Boolean(:final value) => '$value',
-  ListValue(:final items) => '[${items.map(_show).join(', ')}]',
-  RecordValue(:final entries) =>
-    '{${entries.entries.map((e) => '"${e.key.key}": ${_show(e.value)}').join(', ')}}',
-};
+String _show(Value value) => jsonEncode(value.toJson());
