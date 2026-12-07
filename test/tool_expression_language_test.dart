@@ -104,6 +104,50 @@ void main() {
     });
   });
 
+  group('endsWith compares whole characters', () {
+    bool endsWith(String text, String suffix) => switch (evaluate(
+      EndsWith(text: Literal(Text(text)), suffix: Literal(Text(suffix))),
+    )) {
+      Boolean(:final value) => value,
+      final other => throw StateError('endsWith gave $other'),
+    };
+
+    test('half of a surrogate pair is not a suffix', () {
+      expect(endsWith('😀', '😀'.substring(1)), false);
+    });
+
+    test('a skin tone alone is not a suffix of a toned emoji', () {
+      expect(endsWith('👍🏽', '🏽'), false);
+      expect(endsWith('ok 👍🏽', '👍🏽'), true);
+    });
+
+    test('a letter is not a suffix of itself with an accent on it', () {
+      expect(endsWith('café', 'e'), false);
+    });
+
+    test('é matches whether it was typed as one code point or two', () {
+      expect(endsWith('café', 'é'), true);
+      expect(endsWith('café', 'é'), true);
+    });
+
+    test('a flag is not split into its two letters', () {
+      expect(endsWith('🇦🇺', '🇺'), false);
+    });
+
+    test('an empty suffix ends every text', () {
+      expect(endsWith('', ''), true);
+      expect(endsWith('a', ''), true);
+    });
+
+    test('a suffix longer than the text does not end it', () {
+      expect(endsWith('a', 'ba'), false);
+    });
+
+    test('endsWith leaves the texts it compares unchanged', () {
+      expect(evaluate(Lower(text: Literal(Text('CAFÉ')))), Text('café'));
+    });
+  });
+
   group('whole numbers', () {
     test('a whole number read from JSON works out to itself', () {
       expect(evaluate(parse('3')), WholeNumber.of(3));

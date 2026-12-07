@@ -1,5 +1,7 @@
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
 
+import 'graphemes.dart';
+import 'normalization.dart';
 import 'to_lower_map.dart';
 
 /// The answer to [expression], with each parameter reference standing for
@@ -40,7 +42,7 @@ Boolean _endsWith(Value text, Value suffix) {
   if (text is! Text || suffix is! Text) {
     throw FormatException('EndsWith can only operate on Text');
   }
-  return Boolean(text.text.endsWith(suffix.text));
+  return Boolean(endsWithGraphemes(nfc(text.text), nfc(suffix.text)));
 }
 
 String _toLower(String input) {
