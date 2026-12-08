@@ -12,7 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
-import 'package:tool_expression_language/tool_expression_language.dart';
+import 'package:is_tool_expression_language/is_tool_expression_language.dart';
 
 void main() {
   while (true) {

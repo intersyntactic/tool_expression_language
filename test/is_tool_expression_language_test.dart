@@ -1,6 +1,6 @@
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
 import 'package:test/test.dart';
-import 'package:tool_expression_language/tool_expression_language.dart';
+import 'package:is_tool_expression_language/is_tool_expression_language.dart';
 
 void main() {
   group('stage 1: evaluate', () {

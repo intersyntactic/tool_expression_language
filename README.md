@@ -1,4 +1,4 @@
-# tool_expression_language
+# is_tool_expression_language
 
 TEL, the tool expression language from
 [agent_loop's tools-as-data design](https://github.com/intersyntactic/agent_loop/pull/35),
