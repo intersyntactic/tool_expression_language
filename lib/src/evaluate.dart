@@ -41,3 +41,45 @@ Boolean _endsWith(Value text, Value suffix) {
   }
   return Boolean(endsWithGraphemeClusters(text.text, suffix.text));
 }
+
+/// What [evaluate] gives: the expression's value, or why it refused to work
+/// one out.
+sealed class Evaluation {
+  const Evaluation();
+}
+
+/// An expression that worked out to [value].
+final class Evaluated extends Evaluation {
+  const Evaluated(this.value);
+
+  /// The expression's answer.
+  final Value value;
+
+  @override
+  String toString() => 'Evaluated: $value';
+
+  @override
+  bool operator ==(Object other) => other is Evaluated && other.value == value;
+
+  @override
+  int get hashCode => value.hashCode;
+}
+
+/// An expression TEL refused to work out, such as `lower` on a value that
+/// isn't text.
+final class Refused extends Evaluation {
+  const Refused(this.reason);
+
+  /// Why, in words for a person. The same expression and arguments always
+  /// give the same reason.
+  final String reason;
+
+  @override
+  String toString() => 'Refused: $reason';
+
+  @override
+  bool operator ==(Object other) => other is Refused && other.reason == reason;
+
+  @override
+  int get hashCode => reason.hashCode;
+}
