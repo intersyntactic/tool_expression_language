@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+- `evaluate` returns an `Evaluation` and no longer throws to refuse.
+  `Evaluation` is sealed and has two cases. `Evaluated(value)` holds the
+  answer. `Refused(reason)` holds why TEL wouldn't work one out, in words
+  for a person. A caller switches on it, and the compiler makes it handle
+  both cases.
+- Every refusal is a `Refused`: `lower` or `endsWith` on a value that isn't
+  `Text`, a parameter with no argument, and a list or record result past the
+  vocabulary's limits. A refusal anywhere inside the expression refuses the
+  whole expression.
+- Anything `evaluate` still throws is a bug in TEL, never a refusal.
+- `Evaluated` and `Refused` compare by what they hold. The same expression
+  and arguments always give an equal `Evaluation`, the reason included.
+
 ## 0.1.0
 
 - Stage 1 of TEL: `evaluate(expression, arguments: …)` works out an

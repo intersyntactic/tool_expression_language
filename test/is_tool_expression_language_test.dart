@@ -10,10 +10,7 @@ void main() {
         suffix: Literal(Text('.docx')),
       );
 
-      expect(
-        evaluate(expression),
-        isA<Boolean>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(expression), Evaluated(Boolean(true)));
     });
 
     test('a name ends with something other than suffix gives false.', () {
@@ -22,10 +19,7 @@ void main() {
         suffix: Literal(Text('.docx')),
       );
 
-      expect(
-        evaluate(expression),
-        isA<Boolean>().having((f) => f.value, 'value', false),
-      );
+      expect(evaluate(expression), Evaluated(Boolean(false)));
     });
   });
 
@@ -40,7 +34,7 @@ void main() {
 
       expect(
         evaluate(expression, arguments: {fileName: Text('REPORT.DOCX')}),
-        isA<Boolean>().having((f) => f.value, 'value', true),
+        Evaluated(Boolean(true)),
       );
     });
 
@@ -51,14 +45,14 @@ void main() {
 
       expect(
         evaluate(expression, arguments: {fileName: Text('A.TXT')}),
-        isA<Text>().having((t) => t.text, 'text', 'a.txt'),
+        Evaluated(Text('a.txt')),
       );
     });
 
     test('a reference with no argument is refused', () {
       expect(
-        () => evaluate(ParameterReference(parameter: fileName)),
-        throwsArgumentError,
+        evaluate(ParameterReference(parameter: fileName)),
+        Refused('no argument for parameter "fileName"'),
       );
     });
   });
@@ -72,16 +66,18 @@ void main() {
 
       expect(
         evaluate(expression),
-        RecordValue({
-          RecordKey.of('name'): Text('report'),
-          RecordKey.of('tags'): ListValue([Text('a')]),
-          RecordKey.of('draft'): Boolean(true),
-        }),
+        Evaluated(
+          RecordValue({
+            RecordKey.of('name'): Text('report'),
+            RecordKey.of('tags'): ListValue([Text('a')]),
+            RecordKey.of('draft'): Boolean(true),
+          }),
+        ),
       );
     });
 
     test('an empty record works out to an empty record', () {
-      expect(evaluate(RecordOf(entries: {})), RecordValue({}));
+      expect(evaluate(RecordOf(entries: {})), Evaluated(RecordValue({})));
     });
 
     test('a record that grows past the node limit as it is worked out is '
@@ -98,27 +94,27 @@ void main() {
       );
 
       expect(
-        () => evaluate(hundredReferences, arguments: {x: hundredNumbers}),
-        throwsArgumentError,
+        evaluate(hundredReferences, arguments: {x: hundredNumbers}),
+        Refused('recordOf gave a record past the size limits'),
       );
     });
 
     test('lower refuses a record', () {
       expect(
-        () => evaluate(Lower(text: RecordOf(entries: {}))),
-        throwsException,
+        evaluate(Lower(text: RecordOf(entries: {}))),
+        Refused('Lower can only be used on Text'),
       );
     });
 
     test('endsWith refuses a record', () {
       expect(
-        () => evaluate(
+        evaluate(
           EndsWith(
             text: RecordOf(entries: {}),
             suffix: Literal(Text('.docx')),
           ),
         ),
-        throwsFormatException,
+        Refused('EndsWith can only operate on Text'),
       );
     });
   });
@@ -127,7 +123,7 @@ void main() {
     bool endsWith(String text, String suffix) => switch (evaluate(
       EndsWith(text: Literal(Text(text)), suffix: Literal(Text(suffix))),
     )) {
-      Boolean(:final value) => value,
+      Evaluated(value: Boolean(:final value)) => value,
       final other => throw StateError('endsWith gave $other'),
     };
 
@@ -163,13 +159,16 @@ void main() {
     });
 
     test('endsWith leaves the texts it compares unchanged', () {
-      expect(evaluate(Lower(text: Literal(Text('CAFÉ')))), Text('café'));
+      expect(
+        evaluate(Lower(text: Literal(Text('CAFÉ')))),
+        Evaluated(Text('café')),
+      );
     });
   });
 
   group('whole numbers', () {
     test('a whole number read from JSON works out to itself', () {
-      expect(evaluate(parse('3')), WholeNumber.of(3));
+      expect(evaluate(parse('3')), Evaluated(WholeNumber.of(3)));
     });
 
     test('an integer argument fills a parameter reference unchanged', () {
@@ -180,26 +179,26 @@ void main() {
           ParameterReference(parameter: count),
           arguments: {count: WholeNumber.of(42)},
         ),
-        WholeNumber.of(42),
+        Evaluated(WholeNumber.of(42)),
       );
     });
 
     test('lower refuses a whole number', () {
       expect(
-        () => evaluate(Lower(text: Literal(WholeNumber.of(3)))),
-        throwsException,
+        evaluate(Lower(text: Literal(WholeNumber.of(3)))),
+        Refused('Lower can only be used on Text'),
       );
     });
 
     test('endsWith refuses a whole number', () {
       expect(
-        () => evaluate(
+        evaluate(
           EndsWith(
             text: Literal(WholeNumber.of(13)),
             suffix: Literal(Text('3')),
           ),
         ),
-        throwsFormatException,
+        Refused('EndsWith can only operate on Text'),
       );
     });
   });
@@ -212,12 +211,12 @@ void main() {
 
       expect(
         evaluate(expression),
-        ListValue([Text('a'), Text('B'), Boolean(true)]),
+        Evaluated(ListValue([Text('a'), Text('B'), Boolean(true)])),
       );
     });
 
     test('an empty list works out to an empty list', () {
-      expect(evaluate(ListOf(items: [])), ListValue([]));
+      expect(evaluate(ListOf(items: [])), Evaluated(ListValue([])));
     });
 
     test('a list that grows past the node limit as it is worked out is '
@@ -231,27 +230,57 @@ void main() {
       );
 
       expect(
-        () => evaluate(hundredReferences, arguments: {x: hundredNumbers}),
-        throwsArgumentError,
+        evaluate(hundredReferences, arguments: {x: hundredNumbers}),
+        Refused('listOf gave a list past the size limits'),
       );
+    });
+
+    test('a list that reaches the node limit exactly is allowed', () {
+      final x = ParameterName.of('x');
+      final hundredNumbers = ListValue([
+        for (var i = 0; i < 100; i++) WholeNumber.of(i),
+      ]);
+      final ninetyNineReferences = ListOf(
+        items: [for (var i = 0; i < 99; i++) ParameterReference(parameter: x)],
+      );
+
+      expect(
+        evaluate(ninetyNineReferences, arguments: {x: hundredNumbers}),
+        isA<Evaluated>(),
+      );
+    });
+
+    test('a refusal deep inside a list refuses the whole list', () {
+      final expression = ListOf(
+        items: [
+          Literal(Text('fine')),
+          RecordOf(
+            entries: {
+              RecordKey.of('name'): Lower(text: Literal(Boolean(true))),
+            },
+          ),
+        ],
+      );
+
+      expect(evaluate(expression), Refused('Lower can only be used on Text'));
     });
 
     test('lower refuses a list', () {
       expect(
-        () => evaluate(Lower(text: ListOf(items: [Literal(Text('A'))]))),
-        throwsException,
+        evaluate(Lower(text: ListOf(items: [Literal(Text('A'))]))),
+        Refused('Lower can only be used on Text'),
       );
     });
 
     test('endsWith refuses a list', () {
       expect(
-        () => evaluate(
+        evaluate(
           EndsWith(
             text: ListOf(items: [Literal(Text('a.docx'))]),
             suffix: Literal(Text('.docx')),
           ),
         ),
-        throwsFormatException,
+        Refused('EndsWith can only operate on Text'),
       );
     });
   });
@@ -267,10 +296,7 @@ void main() {
         },
       });
 
-      expect(
-        evaluate(expression),
-        isA<Boolean>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(expression), Evaluated(Boolean(true)));
     });
 
     test('reads named operands in either order', () {
@@ -278,10 +304,7 @@ void main() {
         '{"endsWith": {"suffix": ".docx", "text": {"lower": {"text": "REPORT.DOCX"}}}}',
       );
 
-      expect(
-        evaluate(expression),
-        isA<Boolean>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(expression), Evaluated(Boolean(true)));
     });
 
     test('reads JSON text', () {
@@ -289,21 +312,12 @@ void main() {
         '{"endsWith": {"text": {"lower": {"text": "REPORT.DOCX"}}, "suffix": ".docx"}}',
       );
 
-      expect(
-        evaluate(expression),
-        isA<Boolean>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(expression), Evaluated(Boolean(true)));
     });
 
     test('a bare string is text, and true is a boolean', () {
-      expect(
-        evaluate(parse('"hi"')),
-        isA<Text>().having((t) => t.text, 'text', 'hi'),
-      );
-      expect(
-        evaluate(parse('true')),
-        isA<Boolean>().having((f) => f.value, 'value', true),
-      );
+      expect(evaluate(parse('"hi"')), Evaluated(Text('hi')));
+      expect(evaluate(parse('true')), Evaluated(Boolean(true)));
     });
   });
 }
