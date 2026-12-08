@@ -84,6 +84,25 @@ void main() {
       expect(evaluate(RecordOf(entries: {})), RecordValue({}));
     });
 
+    test('a record that grows past the node limit as it is worked out is '
+        'refused', () {
+      final x = ParameterName.of('x');
+      final hundredNumbers = ListValue([
+        for (var i = 0; i < 100; i++) WholeNumber.of(i),
+      ]);
+      final hundredReferences = RecordOf(
+        entries: {
+          for (var i = 0; i < 100; i++)
+            RecordKey.of('k$i'): ParameterReference(parameter: x),
+        },
+      );
+
+      expect(
+        () => evaluate(hundredReferences, arguments: {x: hundredNumbers}),
+        throwsArgumentError,
+      );
+    });
+
     test('lower refuses a record', () {
       expect(
         () => evaluate(Lower(text: RecordOf(entries: {}))),
@@ -199,6 +218,22 @@ void main() {
 
     test('an empty list works out to an empty list', () {
       expect(evaluate(ListOf(items: [])), ListValue([]));
+    });
+
+    test('a list that grows past the node limit as it is worked out is '
+        'refused', () {
+      final x = ParameterName.of('x');
+      final hundredNumbers = ListValue([
+        for (var i = 0; i < 100; i++) WholeNumber.of(i),
+      ]);
+      final hundredReferences = ListOf(
+        items: [for (var i = 0; i < 100; i++) ParameterReference(parameter: x)],
+      );
+
+      expect(
+        () => evaluate(hundredReferences, arguments: {x: hundredNumbers}),
+        throwsArgumentError,
+      );
     });
 
     test('lower refuses a list', () {
