@@ -1,4 +1,4 @@
-name: tool_expression_language
+name: is_tool_expression_language
 description: TEL, the tool expression language, built by hand one stage at a time.
 version: 0.0.1
 publish_to: none
