@@ -33,14 +33,10 @@ String _run(String line) {
   } on FormatException catch (e) {
     return 'not an expression: ${e.message}';
   }
-  try {
-    return _show(evaluate(expression));
-  } on Object catch (e) {
-    // The REPL is where a bad expression gets tried, so it reports and
-    // carries on rather than ending the session; the checker (stage 5)
-    // will stop such expressions before they run.
-    return 'failed while evaluating: $e';
-  }
+  return switch (evaluate(expression)) {
+    Evaluated(:final value) => _show(value),
+    Refused(:final reason) => 'refused: $reason',
+  };
 }
 
 /// [value] as JSON writes it.
