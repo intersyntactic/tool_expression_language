@@ -1,8 +1,5 @@
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
-
-import 'graphemes.dart';
-import 'normalization.dart';
-import 'to_lower_map.dart';
+import 'package:is_unicode_text/is_unicode_text.dart';
 
 /// The answer to [expression], with each parameter reference standing for
 /// its value in [arguments].
@@ -20,7 +17,7 @@ Value evaluate(
       WholeNumber() ||
       ListValue() ||
       RecordValue() => throw Exception('Lower can only be used on Text'),
-      Text(:final text) => Text(_toLower(text)),
+      Text(:final text) => Text(simpleLowercase(text)),
     },
     EndsWith(:final text, :final suffix) => _endsWith(
       inner(text),
@@ -42,13 +39,5 @@ Boolean _endsWith(Value text, Value suffix) {
   if (text is! Text || suffix is! Text) {
     throw FormatException('EndsWith can only operate on Text');
   }
-  return Boolean(endsWithGraphemes(nfc(text.text), nfc(suffix.text)));
-}
-
-String _toLower(String input) {
-  StringBuffer buffer = StringBuffer();
-  for (final code in input.runes) {
-    buffer.writeCharCode(toLowerMap[code] ?? code);
-  }
-  return buffer.toString();
+  return Boolean(endsWithGraphemeClusters(text.text, suffix.text));
 }
