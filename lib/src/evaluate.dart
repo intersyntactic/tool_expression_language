@@ -31,7 +31,7 @@ Value _evaluate(Expression expression, Map<ParameterName, Value> arguments) {
       Boolean() ||
       WholeNumber() ||
       ListValue() ||
-      RecordValue() => throw const _Refusal('Lower can only be used on Text'),
+      RecordValue() => throw const _Refusal('lower can only be used on text'),
       Text(:final text) => Text(simpleLowercase(text)),
     },
     EndsWith(:final text, :final suffix) => _endsWith(
@@ -49,13 +49,15 @@ Value _evaluate(Expression expression, Map<ParameterName, Value> arguments) {
           (throw const _Refusal('recordOf gave a record past the size limits')),
     ParameterReference(:final parameter) =>
       arguments[parameter] ??
-          (throw _Refusal('no argument for parameter "${parameter.name}"')),
+          (throw _Refusal(
+            'parameterReference has no argument for "${parameter.name}"',
+          )),
   };
 }
 
 Boolean _endsWith(Value text, Value suffix) {
   if (text is! Text || suffix is! Text) {
-    throw const _Refusal('EndsWith can only operate on Text');
+    throw const _Refusal('endsWith can only be used on text');
   }
   return Boolean(endsWithGraphemeClusters(text.text, suffix.text));
 }
