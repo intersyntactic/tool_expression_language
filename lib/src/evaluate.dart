@@ -47,6 +47,7 @@ Value _evaluate(Expression expression, Map<ParameterName, Value> arguments) {
               key: inner(value),
           }) ??
           (throw const _Refusal('recordOf gave a record past the size limits')),
+    If() => throw const _Refusal('if is not supported yet'),
     ParameterReference(:final parameter) =>
       arguments[parameter] ??
           (throw _Refusal(

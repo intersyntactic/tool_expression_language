@@ -1,5 +1,6 @@
 import 'package:is_tool_expression_vocabulary/is_tool_expression_vocabulary.dart';
 import 'package:test/test.dart';
+import 'package:checked_json/checked_json.dart';
 import 'package:is_tool_expression_language/is_tool_expression_language.dart';
 
 void main() {
@@ -285,16 +286,124 @@ void main() {
     });
   });
 
+  group('stage 1: lower keeps text well formed', () {
+    test('lowers a letter outside the BMP without splitting its pair', () {
+      // U+10400 DESERET CAPITAL LETTER LONG I lowers to U+10428.
+      expect(
+        evaluate(Lower(text: Literal(Text('\u{10400}')))),
+        Evaluated(Text('\u{10428}')),
+      );
+    });
+  });
+
+  test('if is refused until its case is written', () {
+    expect(
+      evaluate(
+        If(
+          condition: Literal(Boolean(true)),
+          then: Literal(Text('big')),
+          otherwise: Literal(Text('small')),
+        ),
+      ),
+      Refused('if is not supported yet'),
+    );
+  });
+
+  group('stage 2: if', skip: 'if refuses until its case is written', () {
+    // Refused when evaluated: lower of a boolean.
+    final refusedIfEvaluated = Lower(text: Literal(Boolean(true)));
+
+    test('gives then when the condition is true', () {
+      expect(
+        evaluate(
+          If(
+            condition: Literal(Boolean(true)),
+            then: Literal(Text('big')),
+            otherwise: Literal(Text('small')),
+          ),
+        ),
+        Evaluated(Text('big')),
+      );
+    });
+
+    test('gives otherwise when the condition is false', () {
+      expect(
+        evaluate(
+          If(
+            condition: Literal(Boolean(false)),
+            then: Literal(Text('big')),
+            otherwise: Literal(Text('small')),
+          ),
+        ),
+        Evaluated(Text('small')),
+      );
+    });
+
+    test('never evaluates otherwise when the condition is true', () {
+      expect(
+        evaluate(
+          If(
+            condition: Literal(Boolean(true)),
+            then: Literal(Text('big')),
+            otherwise: refusedIfEvaluated,
+          ),
+        ),
+        Evaluated(Text('big')),
+      );
+    });
+
+    test('never evaluates then when the condition is false', () {
+      expect(
+        evaluate(
+          If(
+            condition: Literal(Boolean(false)),
+            then: ParameterReference(parameter: ParameterName.of('missing')),
+            otherwise: Literal(Text('small')),
+          ),
+        ),
+        Evaluated(Text('small')),
+      );
+    });
+
+    test('refuses a condition that is not a boolean', () {
+      expect(
+        evaluate(
+          If(
+            condition: Literal(Text('true')),
+            then: Literal(Text('big')),
+            otherwise: Literal(Text('small')),
+          ),
+        ),
+        Refused('if can only use a boolean as its condition'),
+      );
+    });
+
+    test('a refused condition refuses the if', () {
+      expect(
+        evaluate(
+          If(
+            condition: refusedIfEvaluated,
+            then: Literal(Text('big')),
+            otherwise: Literal(Text('small')),
+          ),
+        ),
+        Refused('lower can only be used on text'),
+      );
+    });
+  });
+
   group('stage 1: parse, then evaluate', () {
     test('reads the same expression from decoded JSON', () {
-      final expression = parseDecoded({
-        'endsWith': {
-          'text': {
-            'lower': {'text': 'REPORT.DOCX'},
+      final expression = parseDecoded(
+        JsonValue.parse({
+          'endsWith': {
+            'text': {
+              'lower': {'text': 'REPORT.DOCX'},
+            },
+            'suffix': '.docx',
           },
-          'suffix': '.docx',
-        },
-      });
+        }),
+      );
 
       expect(evaluate(expression), Evaluated(Boolean(true)));
     });

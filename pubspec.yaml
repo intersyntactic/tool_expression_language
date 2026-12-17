@@ -1,14 +1,15 @@
 name: is_tool_expression_language
 description: TEL, the tool expression language. evaluate works out an expression from is_tool_expression_vocabulary, with an argument for each parameter it refers to.
-version: 0.2.0
+version: 0.3.0
 repository: https://github.com/intersyntactic/tool_expression_language
 
 environment:
   sdk: ^3.14.0
 
 dev_dependencies:
+  checked_json: ^0.7.2
   lints: ^6.0.0
   test: ^1.25.6
 dependencies:
-  is_tool_expression_vocabulary: ^0.2.1
+  is_tool_expression_vocabulary: ^0.3.0
   is_unicode_text: ^0.1.0

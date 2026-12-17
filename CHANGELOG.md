@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- Works out expressions from is_tool_expression_vocabulary ^0.3.0, which
+  adds `If`. TEL refuses every `if` for now with `if is not supported
+  yet`; working one out comes in a later release.
+- Each refusal reason starts with its operation's name as the JSON writes
+  it: `lower can only be used on text`, `endsWith can only be used on
+  text`, `parameterReference has no argument for "fileName"`. A caller that
+  compares reason text needs the new wording.
+- From the vocabulary's 0.3.0: `parseDecoded` and `Value.fromJson` take a
+  checked_json `JsonValue`, names count grapheme clusters, and `toJson`
+  writes keys sorted.
+
 ## 0.2.0
 
 - `evaluate` returns an `Evaluation` and no longer throws to refuse.
