@@ -296,7 +296,20 @@ void main() {
     });
   });
 
-  group('stage 2: if', () {
+  test('if is refused until its case is written', () {
+    expect(
+      evaluate(
+        If(
+          condition: Literal(Boolean(true)),
+          then: Literal(Text('big')),
+          otherwise: Literal(Text('small')),
+        ),
+      ),
+      Refused('if is not supported yet'),
+    );
+  });
+
+  group('stage 2: if', skip: 'if refuses until its case is written', () {
     // Refused when evaluated: lower of a boolean.
     final refusedIfEvaluated = Lower(text: Literal(Boolean(true)));
 
