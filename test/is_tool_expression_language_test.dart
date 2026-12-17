@@ -52,7 +52,7 @@ void main() {
     test('a reference with no argument is refused', () {
       expect(
         evaluate(ParameterReference(parameter: fileName)),
-        Refused('no argument for parameter "fileName"'),
+        Refused('parameterReference has no argument for "fileName"'),
       );
     });
   });
@@ -102,7 +102,7 @@ void main() {
     test('lower refuses a record', () {
       expect(
         evaluate(Lower(text: RecordOf(entries: {}))),
-        Refused('Lower can only be used on Text'),
+        Refused('lower can only be used on text'),
       );
     });
 
@@ -114,7 +114,7 @@ void main() {
             suffix: Literal(Text('.docx')),
           ),
         ),
-        Refused('EndsWith can only operate on Text'),
+        Refused('endsWith can only be used on text'),
       );
     });
   });
@@ -186,7 +186,7 @@ void main() {
     test('lower refuses a whole number', () {
       expect(
         evaluate(Lower(text: Literal(WholeNumber.of(3)))),
-        Refused('Lower can only be used on Text'),
+        Refused('lower can only be used on text'),
       );
     });
 
@@ -198,7 +198,7 @@ void main() {
             suffix: Literal(Text('3')),
           ),
         ),
-        Refused('EndsWith can only operate on Text'),
+        Refused('endsWith can only be used on text'),
       );
     });
   });
@@ -262,13 +262,13 @@ void main() {
         ],
       );
 
-      expect(evaluate(expression), Refused('Lower can only be used on Text'));
+      expect(evaluate(expression), Refused('lower can only be used on text'));
     });
 
     test('lower refuses a list', () {
       expect(
         evaluate(Lower(text: ListOf(items: [Literal(Text('A'))]))),
-        Refused('Lower can only be used on Text'),
+        Refused('lower can only be used on text'),
       );
     });
 
@@ -280,7 +280,7 @@ void main() {
             suffix: Literal(Text('.docx')),
           ),
         ),
-        Refused('EndsWith can only operate on Text'),
+        Refused('endsWith can only be used on text'),
       );
     });
   });

@@ -13,6 +13,19 @@ form is added there first; `evaluate`'s switch then stops compiling here
 until it handles it. `parameterReference`, `listOf` and `recordOf` arrived
 that way, ahead of the stages below.
 
+`evaluate` returns an `Evaluation`, which is one of two things:
+
+- `Evaluated(value)`: the expression's answer.
+- `Refused(reason)`: TEL wouldn't work it out, such as `lower` on a value
+  that isn't text, a parameter with no argument, or a list past the size
+  limits. Each reason starts with the operation's name as the JSON writes
+  it (`lower can only be used on text`).
+
+A refusal is returned, never thrown, and the same expression and
+arguments always give the same reason, so a caller that saves a refusal
+and works the expression out again gets the same one back. A thrown error
+means a bug in TEL.
+
 1. Values and three expressions: `Literal`, `Lower`, `EndsWith`; `evaluate`,
    and `parse` from JSON, which grows by one case with each new expression.
    - Decided: the Unicode behind `lower` and `endsWith` comes from
@@ -103,8 +116,10 @@ dart analyze --fatal-infos
 
 `bin/repl.dart` reads an expression as one line of JSON, works it out and
 prints its value. A bare string is text, `true` and `false` are booleans,
-and an object's one key is its operation's name. A refusal names where in
-the tree it happened, as a JSON Pointer.
+and an object's one key is its operation's name. A line that isn't an
+expression is reported with where in the tree it went wrong, as a JSON
+Pointer; an expression TEL refuses to work out prints `refused:` and the
+reason.
 
 ```
 dart run bin/repl.dart
@@ -116,8 +131,10 @@ tel> {"endsWith": {"text": {"lower": {"text": {"shout": "a"}}}, "suffix": ".docx
 not an expression: No valid operation found, at: /endsWith/text/lower/text
 tel> {"lower": {"text": "a"}, "lower": {"text": "b"}}
 not an expression: duplicate key "lower"
+tel> {"lower": {"text": true}}
+refused: lower can only be used on text
 tel> :q
 ```
 
-Restart it after changing `lib/`. An expression that fails while evaluating
-is reported and the session carries on.
+Restart it after changing `lib/`. After a refusal the session carries on; a
+bug inside `evaluate` ends it, with the stack trace.
