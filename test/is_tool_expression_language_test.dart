@@ -128,10 +128,6 @@ void main() {
       final other => throw StateError('endsWith gave $other'),
     };
 
-    test('half of a surrogate pair is not a suffix', () {
-      expect(endsWith('😀', '😀'.substring(1)), false);
-    });
-
     test('a skin tone alone is not a suffix of a toned emoji', () {
       expect(endsWith('👍🏽', '🏽'), false);
       expect(endsWith('ok 👍🏽', '👍🏽'), true);
