@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Works out expressions from is_tool_expression_vocabulary ^0.4.0. Its
+  `Text`, `ParameterName` and `RecordKey` refuse a lone surrogate or a
+  noncharacter, and `Text(...)` throws an `ArgumentError` for one. `lower`
+  can't make one from text that has none, so it never throws.
+- From the vocabulary's 0.4.0: `ParameterName.limits` and `RecordKey.limits`
+  are now `.rules`, and `TreeSize` is no longer exported.
+
 ## 0.3.0
 
 - Works out expressions from is_tool_expression_vocabulary ^0.3.0, which
