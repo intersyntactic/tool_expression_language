@@ -49,6 +49,7 @@ means a bug in TEL.
      code points it came with, since a tool may need a name exactly as
      written (macOS, for one, can hand back file names decomposed).
 2. `if`: a form, which evaluates only the branch it picks.
+   - For now: `evaluate` refuses every `if` with `if is not supported yet`.
 3. `input`, `let` and `var`: names that can't shadow each other.
 4. A readable syntax: a tokenizer and a parser (a Pratt parser, for
    operators like `>` in the middle) that read
@@ -104,8 +105,8 @@ lower-case:
 - A JSON array only ever means "this operand is a sequence", as in
   `{"listOf": {"items": [a, b]}}`. A bare array is refused.
 - agent_loop's design (https://github.com/intersyntactic/agent_loop/pull/35)
-  wrote positional lists (`["endsWith", text, suffix]`); it now takes this
-  shape instead.
+  wrote positional lists (`["endsWith", text, suffix]`). That pull request
+  is closed, and TEL uses the shape above.
 
 ```
 dart test
